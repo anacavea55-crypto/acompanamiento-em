@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acompañamiento EM — Registro y Orientación Cotidiana</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      margin: 0;
+      padding: 16px;
+      background: #f7f8fa;
+      color: #1f2937;
+    }
+    .contenedor {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .bloque {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+    .campo {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .opcion-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 400;
+      margin-bottom: 6px;
+    }
+    input[type="text"], select {
+      width: 100%;
+      padding: 10px;
+      font-size: 1rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      box-sizing: border-box;
+    }
+    button {
+      padding: 11px 16px;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      background: #1e3a8a;
+      color: #ffffff;
+      margin-right: 8px;
+      margin-top: 6px;
+    }
+    button.secundario {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    .oculto {
+      display: none;
+    }
+    .lectura-amplia {
+      font-size: 1.15rem;
+      line-height: 1.65;
+    }
+    .tarjeta-derivacion {
+      border-left: 4px solid #1e3a8a;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+    .meta-item {
+      font-size: 0.9rem;
+      color: #475569;
+      margin: 4px 0;
+    }
+    .aviso-aclaracion {
+      background: #fef9c3;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="contenedor">
+    <header class="bloque">
+      <h1>Acompañamiento cotidiano — Esclerosis Múltiple</h1>
+      <p>
+        Espacio gratuito de observación, registro y derivación diaria. No es un diagnóstico médico
+        ni reemplaza la atención de profesionales de la salud.
+      </p>
+      <div>
+        <button type="button" id="btn-editar-perfil" class="secundario">Editar presentación</button>
+        <button type="button" id="btn-borrar-perfil" class="secundario">Borrar perfil del dispositivo</button>
+      </div>
+    </header>
+
+    <form id="form-presentacion" class="bloque">
+      <h2>Presentación inicial</h2>
+      <p>Completala una vez para que la aplicación te reconozca y derive sin pedir correo ni datos externos.</p>
+
+      <div class="campo">
+        <label for="nombre">Nombre (opcional)</label>
+        <input type="text" id="nombre" name="nombre" placeholder="¿Cómo te gusta que te llamen?" />
+      </div>
+
+      <div class="campo">
+        <label for="etapa">¿Cómo describís hoy tu situación o etapa?</label>
+        <select id="etapa" name="etapa">
+          <option value="en_movimiento">Activa / en movimiento con ajustes</option>
+          <option value="fluctuante">Variable o fluctuante según el día</option>
+          <option value="mas_desgaste">Con mayor desgaste o fatiga acumulada</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label>Movilidad y cuerpo (podés marcar más de una opción)</label>
+        <label class="opcion-check">
+          <input type="checkbox" name="movilidad" value="pie_pesado" />
+          Pie pesado o arrastre al caminar
+        </label>
+        <label class="opcion-check">
+          <input type="checkbox" name="movilidad" value="lado_izquierdo" />
+          Dificultad o menor movilidad en el lado izquierdo
+        </label>
+        <label class="opcion-check">
+          <input type="checkbox" name="movilidad" value="lado_derecho" />
+          Dificultad o menor movilidad en el lado derecho
+        </label>
+        <label class="opcion-check">
+          <input type="checkbox" name="movilidad" value="sin_caminar" />
+          No camino o uso silla de ruedas / apoyo constante
+        </label>
+        <label class="opcion-check">
+          <input type="checkbox" name="movilidad" value="rigidez_fatiga" />
+          Rigidez, tensión muscular o cansancio corporal
+        </label>
+      </div>
+
+      <div class="campo">
+        <label for="vision">Visión y lectura</label>
+        <select id="vision" name="vision">
+          <option value="sin_dificultad">Sin dificultad visual relevante hoy</option>
+          <option value="fatiga_borrosa">Visión borrosa, doble o cansancio visual al leer</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="clima">Clima y temperatura del día</label>
+        <select id="clima" name="clima">
+          <option value="calor">Calor o temperatura elevada</option>
+          <option value="templado">Templado o agradable</option>
+          <option value="frio">Frío o bajas temperaturas</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="momentoCansancio">¿En qué momento sentís más cansancio?</label>
+        <select id="momentoCansancio" name="momentoCansancio">
+          <option value="manana">Por la mañana</option>
+          <option value="tarde">Por la tarde</option>
+          <option value="noche">Por la noche</option>
+          <option value="todo_el_dia">Gran parte del día</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="alimentacion">Alimentación cotidiana</label>
+        <select id="alimentacion" name="alimentacion">
+          <option value="ordenada">Bastante ordenada y liviana</option>
+          <option value="irregular">Irregular o salteando comidas</option>
+          <option value="pesada_tarde">Comidas pesadas o tarde</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="habitos">Hábitos del día (qué hacés o qué no hacés)</label>
+        <select id="habitos" name="habitos">
+          <option value="pantallas_poco_descanso">Muchas horas de pantalla o poco descanso</option>
+          <option value="pausas_activas">Intento hacer pausas y cuidar los tiempos</option>
+        </select>
+      </div>
+
+      <button type="submit">Ver mi lectura y derivación</button>
+    </form>
+
+    <section id="panel-derivacion" class="bloque" aria-live="polite"></section>
+  </main>
+
+  <script src="./js/app.js"></script>
+</body>
+</html>
