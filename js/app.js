@@ -1,190 +1,331 @@
-// js/app.js - Acompañamiento EM con anticipación de fatiga, lectura desplegable y bibliografía
-// 100 % local en el navegador (localStorage): sin correos, sin servidores ni bases externas.
+// js/app.js - Acompañamiento EM bilingüe (ES/EN), anticipación de fatiga,
+// artículos extensos desplegables y bibliografía ampliable.
+// 100 % local en el navegador: sin correos obligatorios ni servidores externos.
 
-const STORAGE_KEY = "em_acompanamiento_perfil_v3";
-const HISTORIAL_KEY = "em_acompanamiento_historial_v1";
+const STORAGE_KEY = "em_acompanamiento_perfil_v4";
+const HISTORIAL_KEY = "em_acompanamiento_historial_v2";
 
 const FUENTES_REFERENCIA = [
   {
-    nombre: "Sociedad Nacional de Esclerosis Múltiple (ES)",
+    nombre: {
+      es: "Sociedad Nacional de Esclerosis Múltiple (ES)",
+      en: "National Multiple Sclerosis Society"
+    },
     url: "https://www.nationalmssociety.org/es/",
-    nota: "Síntomas, rehabilitación, movilidad y vida cotidiana."
+    nota: {
+      es: "Síntomas, rehabilitación, movilidad y vida cotidiana.",
+      en: "Symptoms, rehabilitation, mobility, and daily living."
+    }
   },
   {
-    nombre: "MedlinePlus (NIH / Biblioteca Nacional de Medicina)",
+    nombre: {
+      es: "MedlinePlus (NIH / Biblioteca Nacional de Medicina)",
+      en: "MedlinePlus (NIH / National Library of Medicine)"
+    },
     referencia: "medlineplus@service.govdelivery.com",
-    nota: "Información general sobre fatiga, calor, visión y alimentación."
+    nota: {
+      es: "Información general sobre fatiga, calor, visión y alimentación.",
+      en: "General information on fatigue, heat, vision, and nutrition."
+    }
   },
   {
-    nombre: "Observatorio de Esclerosis Múltiple",
+    nombre: {
+      es: "Observatorio de Esclerosis Múltiple",
+      en: "Multiple Sclerosis Observatory"
+    },
     referencia: "info@observatorioesclerosismultiple.c (incompleto en registro)",
-    nota: "Experiencias y divulgación; verificar enlace directo antes de citar."
+    nota: {
+      es: "Experiencias y divulgación; verificar enlace directo antes de citar.",
+      en: "Experiences and outreach; verify direct link before citing."
+    }
   }
 ];
 
 const DEFAULT_PROFILE = {
+  idioma: "es", // es | en
   codigoLocal: "",
   nombre: "",
-  tipoEM: "rr", // rr | sp | pp | no_definido
-  nivelEtapa: "moderado", // leve | moderado | alto_apoyo
-  dolorZonas: "piernas_espalda", // sin_dolor | piernas_espalda | articulaciones_rigidez | cabeza_ocular
+  correoOpcional: "",
+  tipoEM: "rr",
+  nivelEtapa: "moderado",
+  dolorZonas: "piernas_espalda",
   movilidad: ["pie_pesado"],
   vision: "sin_dificultad",
   clima: "calor",
-  esfuerzoHoy: "moderado", // bajo | moderado | alto
-  momentoCansancio: "tarde", // manana | tarde | noche | todo_el_dia
+  esfuerzoHoy: "moderado",
+  momentoCansancio: "tarde",
   horaCritica: "16:00",
-  alimentacion: "irregular", // ordenada | irregular | pesada_tarde
+  alimentacion: "irregular",
   habitos: "pantallas_poco_descanso"
+};
+
+const TEXTOS_UI = {
+  es: {
+    tituloApp: "Acompañamiento cotidiano — Esclerosis Múltiple",
+    bajadaApp:
+      "Espacio gratuito y bilingüe de registro local y anticipación de fatiga. El correo es opcional; no es historia clínica oficial ni reemplaza a tu neurólogo.",
+    btnEditar: "Editar contexto",
+    btnBorrar: "Borrar datos locales",
+    tituloForm: "Tu contexto rápido (correo opcional, sin servidores)",
+    lblCodigo: "Código local de perfil (opcional, se genera solo)",
+    lblNombre: "Nombre (opcional)",
+    phNombre: "¿Cómo te gusta que te llamen?",
+    lblCorreo: "Correo electrónico (opcional — solo para novedades o futuro acceso)",
+    phCorreo: "tu-correo@ejemplo.com",
+    lblTipoEM: "Tipo de EM (referencia personal)",
+    lblNivel: "Nivel / carga actual",
+    lblDolor: "Dónde suele concentrarse el dolor o molestia",
+    lblMovilidad: "Movilidad",
+    lblEsfuerzo: "Esfuerzo físico del día",
+    lblClima: "Clima actual",
+    lblMomento: "Franja habitual de cansancio",
+    lblHoraCritica: "Hora crítica a anticipar",
+    lblAlimentacion: "Alimentación del día",
+    lblVision: "Visión y lectura",
+    lblHabitos: "Hábitos",
+    btnGuardar: "Guardar contexto y ver anticipación",
+    btnLeer: "Leer artículo completo",
+    btnCerrar: "Cerrar lectura",
+    avisoLegal:
+      "Registro local de contexto y acompañamiento cotidiano. No es historia clínica oficial, diagnóstico ni reemplazo de tu neurólogo.",
+    saludoPrefijo: "Lectura de acompañamiento para",
+    metaCodigo: "Código local",
+    metaDias: "Días registrados aquí",
+    metaCorreo: "Correo opcional",
+    noRegistrado: "no ingresado",
+    tituloAnticipacion: "Anticipación preventiva · Riesgo estimado",
+    horaCriticaTexto: "Franja crítica configurada",
+    secEjercicios: "Ejercicios recomendados",
+    secAlimentacion: "Alimentación y hábitos cotidianos",
+    secArticulos: "Artículos extensos (con lectura desplegable)",
+    secBiblio: "Bibliografía y base de consulta"
+  },
+  en: {
+    tituloApp: "Everyday Companion — Multiple Sclerosis",
+    bajadaApp:
+      "Free bilingual space for local tracking and fatigue anticipation. Email is optional; this is not an official medical record or a replacement for your neurologist.",
+    btnEditar: "Edit context",
+    btnBorrar: "Clear local data",
+    tituloForm: "Quick context (optional email, no servers)",
+    lblCodigo: "Local profile code (optional, auto-generated)",
+    lblNombre: "Name (optional)",
+    phNombre: "What should we call you?",
+    lblCorreo: "Email (optional — updates or future access only)",
+    phCorreo: "you@example.com",
+    lblTipoEM: "MS type (personal reference)",
+    lblNivel: "Current load / stage",
+    lblDolor: "Where pain or discomfort usually concentrates",
+    lblMovilidad: "Mobility",
+    lblEsfuerzo: "Physical effort today",
+    lblClima: "Current weather",
+    lblMomento: "Usual fatigue window",
+    lblHoraCritica: "Critical hour to anticipate",
+    lblAlimentacion: "Nutrition today",
+    lblVision: "Vision & reading",
+    lblHabitos: "Daily habits",
+    btnGuardar: "Save context & view anticipation",
+    btnLeer: "Read full article",
+    btnCerrar: "Close article",
+    avisoLegal:
+      "Local context log and everyday companion. Not an official medical record, diagnosis, or replacement for your neurologist.",
+    saludoPrefijo: "Companion reading for",
+    metaCodigo: "Local code",
+    metaDias: "Days logged here",
+    metaCorreo: "Optional email",
+    noRegistrado: "not provided",
+    tituloAnticipacion: "Preventive anticipation · Estimated load",
+    horaCriticaTexto: "Configured critical window",
+    secEjercicios: "Recommended exercises",
+    secAlimentacion: "Nutrition & daily habits",
+    secArticulos: "Long-form articles (expandable)",
+    secBiblio: "Bibliography & reference base"
+  }
 };
 
 const CONTENIDOS = {
   ejercicios: [
     {
       id: "pie_pesado_dorsiflexion",
-      titulo: "Dorsiflexión asistida o en descarga (pie pesado / arrastre)",
       tags: ["pie_pesado", "piernas_espalda"],
       prioridadBase: 100,
-      duracion: "3–5 min · Sentada o recostada",
-      resumen: "Activar tobillo y empeine con apoyo o toalla antes de caminar tramos largos.",
-      pasos: [
-        "Sentate con respaldo firme o recostate con la pierna apoyada.",
-        "Usá toalla o banda suave bajo el antepié si cuesta elevar la punta.",
-        "Cortá en cuanto aparezca tirón o fatiga."
-      ]
-    },
-    {
-      id: "pantorrilla_apoyo",
-      titulo: "Estiramiento suave de pantorrilla y talones/puntas con apoyo",
-      tags: ["pie_pesado", "articulaciones_rigidez"],
-      prioridadBase: 90,
-      duracion: "3–5 min · Apoyo firme",
-      resumen: "Reducir rigidez posterior sin rebotes para cuidar la zancada.",
-      pasos: [
-        "Sostenete de una mesa firme, pared o respaldo estable.",
-        "Hacé estiramientos breves y pausá si hay dolor."
-      ]
-    },
-    {
-      id: "descarga_silla_cama",
-      titulo: "Movilidad suave en descarga (silla o cama)",
-      tags: ["lado_izquierdo", "lado_derecho", "sin_caminar", "alto_apoyo"],
-      prioridadBase: 105,
-      duracion: "3–5 min · Sin exigir marcha",
-      resumen: "Prioriza rango cómodo y seguridad cuando hay asimetría o apoyo constante.",
-      pasos: [
-        "Buscá postura estable con buen soporte lumbar y pélvico.",
-        "Mové segmentos sin forzar equilibrio ni sostener apnea."
-      ]
+      titulo: {
+        es: "Dorsiflexión asistida o en descarga (pie pesado / arrastre)",
+        en: "Assisted or unloaded dorsiflexion (heavy foot / drag)"
+      },
+      duracion: {
+        es: "3–5 min · Sentada o recostada",
+        en: "3–5 min · Seated or reclined"
+      },
+      resumen: {
+        es: "Activar tobillo y empeine con apoyo o toalla antes de caminar tramos largos.",
+        en: "Cue ankle and instep mobility with support or a towel before longer walks."
+      },
+      pasos: {
+        es: [
+          "Sentate con respaldo firme o recostate con la pierna apoyada.",
+          "Usá toalla o banda suave bajo el antepié si cuesta elevar la punta.",
+          "Cortá en cuanto aparezca tirón o fatiga."
+        ],
+        en: [
+          "Sit with firm back support or recline with your leg supported.",
+          "Use a towel or light strap under the forefoot if lifting feels hard.",
+          "Stop as soon as pulling or fatigue appears."
+        ]
+      }
     },
     {
       id: "pausa_termica_previa",
-      titulo: "Pausa preventiva en sombra o frescura + respiración",
       tags: ["calor", "tarde", "todo_el_dia", "alto"],
       prioridadBase: 96,
-      duracion: "5–10 min · Antes del pico",
-      resumen: "Bajar carga térmica y visual antes de la hora en que suele golpear el agotamiento.",
-      pasos: [
-        "Cortá pantallas y pasá a un ambiente fresco unos 30–60 min antes de tu pico.",
-        "Hidratate a sorbos y retomá con tareas de baja demanda."
-      ]
+      titulo: {
+        es: "Pausa preventiva en sombra o frescura + respiración",
+        en: "Preventive cool/shade pause + breathing"
+      },
+      duracion: {
+        es: "5–10 min · Antes del pico",
+        en: "5–10 min · Before your peak"
+      },
+      resumen: {
+        es: "Bajar carga térmica y visual antes de la hora en que suele golpear el agotamiento.",
+        en: "Lower thermal and visual load before exhaustion typically hits."
+      },
+      pasos: {
+        es: [
+          "Cortá pantallas y pasá a un ambiente fresco 30–60 min antes de tu pico.",
+          "Hidratate a sorbos y retomá con tareas de baja demanda."
+        ],
+        en: [
+          "Step away from screens into a cool space 30–60 min before your peak.",
+          "Sip water and resume with low-demand tasks."
+        ]
+      }
     }
   ],
   alimentacion: [
     {
       id: "prevencion_pesadez_tarde",
-      titulo: "Comidas livianas y anticipadas en días de calor o esfuerzo",
       tags: ["irregular", "pesada_tarde", "calor"],
       prioridadBase: 98,
-      resumen: "Evitar digestiones pesadas cerca del mediodía/tarde ayuda a no sumar somnolencia.",
-      detalle: [
-        "Si entrenaste fuerte por la mañana, priorizá proteína accesible y algo fresco sin saturar grasas.",
-        "Evitá dejar el plato principal muy tarde o muy abundante antes de tu franja crítica."
-      ]
-    },
-    {
-      id: "base_practica_diaria",
-      titulo: "Reserva simple para días de poca batería",
-      tags: ["ordenada", "irregular"],
-      prioridadBase: 75,
-      resumen: "Tener resuelto lo básico reduce decisiones cuando baja la energía.",
-      detalle: [
-        "Frutas, verduras, fibra y líquidos a mano; ajustá texturas si hay molestias al tragar."
-      ]
+      titulo: {
+        es: "Comidas livianas y anticipadas en días de calor o esfuerzo",
+        en: "Lighter, earlier meals on hot or high-effort days"
+      },
+      resumen: {
+        es: "Evitar digestiones pesadas cerca del mediodía/tarde ayuda a no sumar somnolencia.",
+        en: "Avoiding heavy midday/late digestion helps prevent extra sluggishness."
+      },
+      detalle: {
+        es: [
+          "Si entrenaste fuerte por la mañana, priorizá proteína accesible y algo fresco sin saturar grasas.",
+          "Evitá dejar el plato principal muy tarde o muy abundante antes de tu franja crítica."
+        ],
+        en: [
+          "After a strong morning workout, favor accessible protein and fresh foods without heavy fats.",
+          "Avoid late, oversized meals right before your critical window."
+        ]
+      }
     }
   ],
   articulos: [
     {
-      id: "art_pie_pesado",
-      titulo: "Por qué se siente el pie pesado o se arrastra al caminar",
-      tags: ["pie_pesado"],
-      prioridadBase: 100,
-      fuente: "Sociedad Nacional de Esclerosis Múltiple (ES) / MedlinePlus",
-      lectura: "Lectura completa · 2–3 min",
-      resumen: "Fatiga neuromuscular, rigidez y control del tobillo al avanzar.",
-      parrafos: [
-        "El pie pesado o el arrastre suelen aparecer cuando se suman debilidad o fatiga muscular, rigidez en la pantorrilla y menor precisión en el dorsiflexor al final del recorrido.",
-        "Forzar el paso cuando la pierna ya está saturada eleva el riesgo de tropiezos. Conviene alternar movilidad suave, apoyo seguro y descansos cortos."
-      ]
+      id: "art_ventana_fatiga_largo",
+      tags: ["calor", "tarde", "todo_el_dia", "alto", "pesada_tarde"],
+      prioridadBase: 105,
+      fuente: {
+        es: "National MS Society (ES) & MedlinePlus",
+        en: "National MS Society & MedlinePlus"
+      },
+      lectura: {
+        es: "Lectura extensa (~500 palabras) · 3–4 min",
+        en: "Long-form read (~500 words) · 3–4 min"
+      },
+      resumen: {
+        es: "Cómo anticipar las horas de fatiga extrema cruzando temperatura, esfuerzo matinal, comida y ritmo diario.",
+        en: "How to anticipate peak fatigue windows by combining heat, morning effort, meals, and pacing."
+      },
+      parrafos: {
+        es: [
+          "Quienes conviven con esclerosis múltiple suelen notar que el cansancio no llega de golpe sin avisar, sino como una suma de factores. Un día caluroso, una sesión de ejercicio exigente por la mañana y una comida pesada o tardía pueden empujar el agotamiento mucho antes de lo esperado, convirtiendo la tarde en una pared difícil de cruzar.",
+          "La diferencia entre resignarse a esa caída y atravesarla con menor impacto está en la anticipación. En lugar de esperar a estar sin fuerzas para frenar, conviene leer el contexto temprano: si sabés que tu franja crítica ronda las 16:00 y el termómetro ya marca calor, el margen de maniobra se decide horas antes.",
+          "El primer ajuste es térmico y ambiental. El calor temporalmente amplifica la sensación de fatiga, la pesadez en las piernas y la lentitud visual. Buscar sombra, ventilación, agua fresca a sorbos y reducir desplazamientos innecesarios en las horas de mayor radiación protege la reserva de energía.",
+          "El segundo ajuste es nutricional y de carga. Después de entrenar o moverte con intensidad, el cuerpo necesita recuperación sencilla, no una digestión larga que desvíe recursos. Adelantar una comida liviana y evitar cenas o almuerzos excesivos cerca de tu ventana sensible reduce el bajón posterior.",
+          "El tercer ajuste es de estructura mental y movimiento. Programar una pausa real —sin pantallas ni pendientes— treinta a sesenta minutos antes de tu hora crítica ayuda a que el sistema nervioso no llegue saturado. Si aparece pie pesado, rigidez o arrastre, priorizá ejercicios en descarga o apoyos firmes antes que exigir distancia.",
+          "Registrar estos patrones en un código local en tu propio dispositivo no reemplaza la historia clínica ni la consulta con tu neurólogo, pero sí te da memoria práctica: te permite comprobar qué combinaciones te drenan más y qué decisiones preventivas te devuelven estabilidad."
+        ],
+        en: [
+          "People living with multiple sclerosis often notice that extreme fatigue rarely arrives in isolation; it builds as a compound load. A hot day, a demanding morning workout, and a heavy or late meal can pull exhaustion forward, turning the afternoon into a steep wall.",
+          "The shift from reacting to anticipating starts hours earlier. Rather than waiting until you are depleted to stop, reading your daily context early gives you leverage: if your critical window is around 4:00 p.m. and heat is already climbing, prevention happens before the dip.",
+          "The first lever is thermal and environmental. Heat can temporarily amplify fatigue, leg heaviness, and visual strain. Seeking shade, airflow, steady hydration, and fewer non-essential errands during peak warmth preserves baseline capacity.",
+          "The second lever is nutrition and pacing. After higher physical output, aim for accessible recovery rather than a sluggish digestion spike. Lighter, better-timed meals before your sensitive window help limit secondary crashes.",
+          "The third lever is deliberate down-regulation. Scheduling a true screen-free pause thirty to sixty minutes before your critical hour keeps cognitive load from compounding. If foot drag or stiffness shows up, favor supported, unloaded movements over distance.",
+          "Keeping a local profile code on your device does not replace official medical records or neurology care, yet it builds practical pattern memory so you can test which routines protect your day."
+        ]
+      }
     },
     {
-      id: "art_ventana_fatiga",
-      titulo: "Anticipar las horas de fatiga extrema: calor, esfuerzo y ritmo",
-      tags: ["calor", "tarde", "todo_el_dia", "alto"],
-      prioridadBase: 97,
-      fuente: "MedlinePlus / Sociedad Nacional de Esclerosis Múltiple (ES)",
-      lectura: "Lectura completa · 2–3 min",
-      resumen: "Cómo leer el cruce entre temperatura, entrenamiento matinal y comida pesada.",
-      parrafos: [
-        "El calor ambiental y el gasto físico pueden intensificar de forma temporal la fatiga y los síntomas motores o visuales.",
-        "Cruzar tu registro diario con la hora en que solés caer permite adelantar el enfriamiento, bajar exigencia cognitiva y elegir comidas más livianas antes del pico."
-      ]
-    },
-    {
-      id: "art_alcance_registro",
-      titulo: "Registro local de contexto vs. historia clínica médica",
-      tags: ["rr", "sp", "pp", "no_definido"],
-      prioridadBase: 80,
-      fuente: "Criterio de acompañamiento y fuentes de referencia",
-      lectura: "Lectura completa · 2 min",
-      resumen: "Qué guarda este código en tu navegador y por qué no reemplaza al neurólogo.",
-      parrafos: [
-        "El código local solo identifica tu perfil en este dispositivo para recordar preferencias y patrones sin enviar datos a terceros.",
-        "No constituye una historia clínica oficial ni un diagnóstico: llevá siempre cambios sostenidos de dolor, marcha, visión o recaídas a tu equipo de neurología."
-      ]
+      id: "art_pie_pesado_largo",
+      tags: ["pie_pesado", "piernas_espalda", "lado_izquierdo", "lado_derecho"],
+      prioridadBase: 95,
+      fuente: {
+        es: "National MS Society (ES) & MedlinePlus",
+        en: "National MS Society & MedlinePlus"
+      },
+      lectura: {
+        es: "Lectura extensa (~500 palabras) · 3–4 min",
+        en: "Long-form read (~500 words) · 3–4 min"
+      },
+      resumen: {
+        es: "Por qué se siente el pie pesado o se arrastra al caminar y cómo combinar movilidad suave, apoyos y criterio clínico.",
+        en: "Why foot heaviness or dragging happens and how to pair gentle mobility, support, and clinical judgment."
+      },
+      parrafos: {
+        es: [
+          "Sentir un pie pesado, notar que la punta cuesta despegarse del suelo o percibir un leve arrastre al caminar es uno de los relatos más habituales en la comunidad de esclerosis múltiple. Muchas personas lo describen como si llevaran un lastre invisible en el tobillo o en la pierna.",
+          "Detrás de esa sensación suelen converger varios mecanismos: fatiga neuromuscular, rigidez en la pantorrilla, cambios en la conducción de señales y menor control fino al final del paso. En días de calor o fatiga acumulada, ese desajuste se vuelve todavía más evidente.",
+          "Cuando se intenta compensar a la fuerza —apretando el ritmo o alargando caminatas sin descanso—, suele aparecer compensación postural en cadera y zona lumbar, además de mayor riesgo de tropiezos.",
+          "Un enfoque prudente combina tres piezas: trabajo suave de movilidad (como dorsiflexión asistida o estiramientos sin rebotes), verificación del entorno y apoyos seguros, y pausas breves antes de perder estabilidad.",
+          "Si el síntoma es nuevo, se intensifica de forma brusca o se acompaña de otros cambios neurológicos, la referencia siempre es tu neurólogo o equipo de rehabilitación."
+        ],
+        en: [
+          "Feeling a heavy foot, noticing the toes catch on the floor, or dragging slightly while walking is a common experience in multiple sclerosis. Many people describe it as carrying an invisible weight around the ankle or calf.",
+          "Several factors often overlap: neuromuscular fatigue, calf stiffness, altered signal conduction, and reduced fine control late in a stride. Heat and cumulative exertion tend to magnify these shifts.",
+          "Pushing through with faster pace or longer walks without rest frequently triggers hip and lower-back compensation and raises trip risk.",
+          "A grounded routine pairs gentle mobility work (such as assisted dorsiflexion or bounce-free stretches), safe environmental supports, and short breaks before balance erodes.",
+          "Whenever a symptom is new, escalates abruptly, or appears alongside other neurological changes, consult your neurologist or rehab team."
+        ]
+      }
     }
   ]
 };
 
 function generarCodigoLocal() {
-  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
-  return `EM-${rand}`;
+  return `EM-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
 }
 
 function cargarPerfil() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    const parsed = { ...DEFAULT_PROFILE, ...JSON.parse(raw) };
-    if (!parsed.codigoLocal) parsed.codigoLocal = generarCodigoLocal();
-    return parsed;
+    const p = { ...DEFAULT_PROFILE, ...JSON.parse(raw) };
+    if (!p.codigoLocal) p.codigoLocal = generarCodigoLocal();
+    return p;
   } catch (e) {
     return null;
   }
 }
 
 function guardarPerfil(perfil) {
+  const limpio = {
+    ...DEFAULT_PROFILE,
+    ...perfil,
+    codigoLocal: perfil.codigoLocal || generarCodigoLocal()
+  };
   try {
-    const limpio = {
-      ...DEFAULT_PROFILE,
-      ...perfil,
-      codigoLocal: perfil.codigoLocal || generarCodigoLocal()
-    };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(limpio));
-    return limpio;
   } catch (e) {
-    return perfil;
+    // Continuar sin bloquear
   }
+  return limpio;
 }
 
 function cargarHistorial() {
@@ -205,12 +346,11 @@ function registrarEnHistorial(perfil) {
       clima: perfil.clima,
       esfuerzoHoy: perfil.esfuerzoHoy,
       alimentacion: perfil.alimentacion,
-      horaCritica: perfil.horaCritica || "16:00",
-      dolorZonas: perfil.dolorZonas
+      horaCritica: perfil.horaCritica || "16:00"
     };
-    const siguiente = [entrada, ...prev].slice(0, 14);
-    localStorage.setItem(HISTORIAL_KEY, JSON.stringify(siguiente));
-    return siguiente;
+    const next = [entrada, ...prev].slice(0, 14);
+    localStorage.setItem(HISTORIAL_KEY, JSON.stringify(next));
+    return next;
   } catch (e) {
     return [];
   }
@@ -225,70 +365,104 @@ function borrarTodoLocal() {
   }
 }
 
+function aplicarIdiomaUI(idioma) {
+  const lang = idioma === "en" ? "en" : "es";
+  const t = TEXTOS_UI[lang];
+  document.documentElement.lang = lang;
+
+  const setText = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  };
+  const setPh = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.placeholder = val;
+  };
+
+  setText("txt-titulo-app", t.tituloApp);
+  setText("txt-bajada-app", t.bajadaApp);
+  setText("btn-editar-perfil", t.btnEditar);
+  setText("btn-borrar-perfil", t.btnBorrar);
+  setText("txt-titulo-form", t.tituloForm);
+  setText("lbl-codigo", t.lblCodigo);
+  setText("lbl-nombre", t.lblNombre);
+  setPh("nombre", t.phNombre);
+  setText("lbl-correo", t.lblCorreo);
+  setPh("correoOpcional", t.phCorreo);
+  setText("lbl-tipo-em", t.lblTipoEM);
+  setText("lbl-nivel", t.lblNivel);
+  setText("lbl-dolor", t.lblDolor);
+  setText("lbl-movilidad", t.lblMovilidad);
+  setText("lbl-esfuerzo", t.lblEsfuerzo);
+  setText("lbl-clima", t.lblClima);
+  setText("lbl-momento", t.lblMomento);
+  setText("lbl-hora-critica", t.lblHoraCritica);
+  setText("lbl-alimentacion", t.lblAlimentacion);
+  setText("lbl-vision", t.lblVision);
+  setText("lbl-habitos", t.lblHabitos);
+  setText("btn-guardar-contexto", t.btnGuardar);
+
+  document.querySelectorAll("[data-lang-btn]").forEach((btn) => {
+    btn.classList.toggle("activo", btn.getAttribute("data-lang-btn") === lang);
+  });
+}
+
 function construirPlanAnticipacion(p, historial) {
+  const lang = p.idioma === "en" ? "en" : "es";
   const hora = p.horaCritica || "16:00";
-  const acciones = [];
-  let riesgo = "Moderado";
-
-  const calorAlto = p.clima === "calor";
-  const esfuerzoFuerte = p.esfuerzoHoy === "alto";
+  const calor = p.clima === "calor";
+  const esfuerzo = p.esfuerzoHoy === "alto";
   const comidaPesada = p.alimentacion === "pesada_tarde" || p.alimentacion === "irregular";
-  const etapaPesada = p.nivelEtapa === "alto_apoyo" || p.tipoEM === "sp" || p.tipoEM === "pp";
 
-  if ((calorAlto && esfuerzoFuerte) || (esfuerzoFuerte && comidaPesada) || (calorAlto && etapaPesada)) {
-    riesgo = "Alto (ventana sensible)";
-  } else if (!calorAlto && !esfuerzoFuerte && p.alimentacion === "ordenada") {
-    riesgo = "Bajo a moderado";
-  }
+  const riesgo =
+    (calor && esfuerzo) || (esfuerzo && comidaPesada)
+      ? lang === "en"
+        ? "High (sensitive window)"
+        : "Alto (ventana sensible)"
+      : lang === "en"
+      ? "Moderate"
+      : "Moderado";
 
-  if (calorAlto || esfuerzoFuerte) {
+  const acciones = [];
+  if (calor || esfuerzo) {
     acciones.push(
-      `Antes de las ${hora}: buscá frescura, sombra o ventilación y reducí desplazamientos largos en la franja de mayor calor.`
+      lang === "en"
+        ? `Before ${hora}: move to shade/cooling, sip water, and reduce long walks.`
+        : `Antes de las ${hora}: buscá frescura o sombra, hidratate a sorbos y reducí caminatas largas.`
     );
   }
   if (comidaPesada) {
     acciones.push(
-      `Evitá comidas pesadas o tardías antes de las ${hora}; preferí algo liviano, fresco e hidratación gradual.`
+      lang === "en"
+        ? `Avoid heavy late meals before ${hora}; choose lighter, easier-to-digest food.`
+        : `Evitá comidas pesadas o tardías antes de las ${hora}; preferí algo liviano y fácil de digerir.`
     );
   }
-  if (p.dolorZonas !== "sin_dolor") {
+  if (!acciones.length) {
     acciones.push(
-      `Programá una descarga corta (piernas/espalda/rigidez o descanso visual) 30–45 minutos antes de tu pico.`
-    );
-  }
-  if (acciones.length === 0) {
-    acciones.push(
-      `Mantené pausas cortas cada 60–90 minutos y respetá el ritmo antes de las ${hora}.`
+      lang === "en"
+        ? `Keep short breaks every 60–90 min ahead of ${hora}.`
+        : `Mantené pausas breves cada 60–90 min antes de las ${hora}.`
     );
   }
 
-  const registrosCalorFatiga = historial.filter((h) => h.clima === "calor").length;
+  const calorCount = historial.filter((h) => h.clima === "calor").length;
   const notaPatron =
-    registrosCalorFatiga >= 2
-      ? `En tus últimos ${historial.length} registros locales ya se repitió ${registrosCalorFatiga} veces el combo de calor; conviene sostener el plan preventivo temprano.`
-      : "A medida que guardes días distintos en este dispositivo, la app afinará la alerta de tu franja crítica.";
+    lang === "en"
+      ? calorCount >= 2
+        ? `Heat appeared in ${calorCount} of your last ${historial.length} local logs; keep early cooling active.`
+        : "As you save more days locally, anticipation adapts to your patterns."
+      : calorCount >= 2
+      ? `El calor se repitió en ${calorCount} de tus últimos ${historial.length} registros locales; mantené el enfriamiento temprano.`
+      : "A medida que guardes más días en este dispositivo, la anticipación se afina.";
 
   return { riesgo, hora, acciones, notaPatron };
 }
 
 function analizarPerfil(perfil, historial = []) {
   const p = { ...DEFAULT_PROFILE, ...perfil };
-  const nombreSaludo = p.nombre && p.nombre.trim() ? p.nombre.trim() : "vos";
-  const alertas = [];
-
-  if (p.movilidad.includes("pie_pesado")) {
-    alertas.push("Pie pesado / arrastre: dorsiflexión asistida, apoyo seguro y pausas breves.");
-  }
-  if (p.movilidad.some((m) => ["lado_izquierdo", "lado_derecho", "sin_caminar"].includes(m))) {
-    alertas.push("Movilidad adaptada: prioridad a descarga en silla o cama sin forzar marcha.");
-  }
-  if (p.clima === "calor") {
-    alertas.push("Calor activo: puede amplificar fatiga y rigidez temporal; anticipá enfriamiento.");
-  }
-  if (p.dolorZonas !== "sin_dolor") {
-    alertas.push(`Molestia registrada (${p.dolorZonas.replace("_", " ")}): dosificá carga antes del pico.`);
-  }
-
+  const lang = p.idioma === "en" ? "en" : "es";
+  const t = TEXTOS_UI[lang];
   const tokens = [
     ...p.movilidad,
     p.clima,
@@ -303,63 +477,175 @@ function analizarPerfil(perfil, historial = []) {
 
   const ordenar = (items) =>
     [...items]
-      .map((item) => {
-        const hits = item.tags.filter((t) => tokens.includes(t)).length;
-        return { ...item, puntaje: (item.prioridadBase || 0) + hits * 25 };
-      })
+      .map((item) => ({
+        ...item,
+        puntaje:
+          (item.prioridadBase || 0) +
+          item.tags.filter((tag) => tokens.includes(tag)).length * 25
+      }))
       .sort((a, b) => b.puntaje - a.puntaje);
 
   return {
-    saludo: `Lectura de acompañamiento para ${nombreSaludo}`,
+    lang,
+    t,
+    saludo: `${t.saludoPrefijo} ${p.nombre && p.nombre.trim() ? p.nombre.trim() : lang === "en" ? "you" : "vos"}`,
     codigoLocal: p.codigoLocal,
-    avisoLegal:
-      "Registro local de contexto y acompañamiento cotidiano. No es historia clínica oficial, diagnóstico ni reemplazo de tu neurólogo.",
+    correoOpcional: p.correoOpcional || t.noRegistrado,
     formatoLecturaComoda: p.vision === "fatiga_borrosa",
     planAnticipacion: construirPlanAnticipacion(p, historial),
-    alertas,
-    ejerciciosDerivados: ordenar(CONTENIDOS.ejercicios),
-    alimentacionDerivada: ordenar(CONTENIDOS.alimentacion),
-    articulosDerivados: ordenar(CONTENIDOS.articulos),
+    ejercicios: ordenar(CONTENIDOS.ejercicios),
+    alimentacion: ordenar(CONTENIDOS.alimentacion),
+    articulos: ordenar(CONTENIDOS.articulos),
     fuentes: FUENTES_REFERENCIA
   };
+}
+
+function renderizarPanel(container, data, historial) {
+  const { lang, t } = data;
+  container.classList.toggle("lectura-amplia", data.formatoLecturaComoda);
+  const plan = data.planAnticipacion;
+
+  const ejerciciosHtml = data.ejercicios
+    .map(
+      (e) => `
+      <article class="tarjeta-derivacion">
+        <h4>${e.titulo[lang]}</h4>
+        <p class="meta-item">${e.duracion[lang]}</p>
+        <p>${e.resumen[lang]}</p>
+        <ol class="lista-pasos">${e.pasos[lang].map((s) => `<li>${s}</li>`).join("")}</ol>
+      </article>`
+    )
+    .join("");
+
+  const alimentacionHtml = data.alimentacion
+    .map(
+      (a) => `
+      <article class="tarjeta-derivacion">
+        <h4>${a.titulo[lang]}</h4>
+        <p>${a.resumen[lang]}</p>
+        <ul class="lista-pasos">${a.detalle[lang].map((d) => `<li>${d}</li>`).join("")}</ul>
+      </article>`
+    )
+    .join("");
+
+  const articulosHtml = data.articulos
+    .map((art, i) => {
+      const id = `art-full-${art.id}-${i}`;
+      return `
+      <article class="tarjeta-derivacion">
+        <h4>${art.titulo[lang]}</h4>
+        <p class="meta-item">${art.lectura[lang]} · ${art.fuente[lang]}</p>
+        <p>${art.resumen[lang]}</p>
+        <button type="button" class="btn-lectura" data-toggle-id="${id}" aria-expanded="false" aria-controls="${id}">
+          ${t.btnLeer}
+        </button>
+        <div id="${id}" class="articulo-completo oculto">
+          ${art.parrafos[lang].map((p) => `<p>${p}</p>`).join("")}
+        </div>
+      </article>`;
+    })
+    .join("");
+
+  const fuentesHtml = data.fuentes
+    .map((f) => {
+      const ref = f.url
+        ? `<a href="${f.url}" target="_blank" rel="noopener noreferrer">${f.url}</a>`
+        : `<span>${f.referencia}</span>`;
+      return `<li><strong>${f.nombre[lang]}</strong> — ${ref} (${f.nota[lang]})</li>`;
+    })
+    .join("");
+
+  container.innerHTML = `
+    <section>
+      <h3>${data.saludo}</h3>
+      <p class="meta-item">
+        ${t.metaCodigo}: <strong>${data.codigoLocal}</strong> ·
+        ${t.metaDias}: <strong>${historial.length}</strong> ·
+        ${t.metaCorreo}: <strong>${data.correoOpcional}</strong>
+      </p>
+      <p class="aviso-aclaracion">${t.avisoLegal}</p>
+    </section>
+
+    <section class="bloque-alerta">
+      <h3>${t.tituloAnticipacion}: ${plan.riesgo}</h3>
+      <p class="meta-item">${t.horaCriticaTexto}: <strong>${plan.hora}</strong></p>
+      <ul class="lista-pasos">${plan.acciones.map((x) => `<li>${x}</li>`).join("")}</ul>
+      <p class="meta-item">${plan.notaPatron}</p>
+    </section>
+
+    <section><h3>${t.secEjercicios}</h3>${ejerciciosHtml}</section>
+    <section><h3>${t.secAlimentacion}</h3>${alimentacionHtml}</section>
+    <section><h3>${t.secArticulos}</h3>${articulosHtml}</section>
+    <section class="bibliografia"><h3>${t.secBiblio}</h3><ul class="lista-pasos">${fuentesHtml}</ul></section>
+  `;
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("form-presentacion");
   const panel = document.getElementById("panel-derivacion");
   const btnEditar = document.getElementById("btn-editar-perfil");
-  const btnReset = document.getElementById("btn-borrar-perfil");
+  const btnBorrar = document.getElementById("btn-borrar-perfil");
 
-  let perfilGuardado = cargarPerfil();
+  let perfil = cargarPerfil() || { ...DEFAULT_PROFILE, codigoLocal: generarCodigoLocal() };
   let historial = cargarHistorial();
 
-  if (perfilGuardado && panel) {
-    renderizarPanel(panel, analizarPerfil(perfilGuardado, historial), perfilGuardado, historial);
+  aplicarIdiomaUI(perfil.idioma);
+  if (form) rellenarForm(form, perfil);
+
+  if (cargarPerfil() && panel) {
+    renderizarPanel(panel, analizarPerfil(perfil, historial), historial);
     if (form) form.classList.add("oculto");
   }
 
+  document.querySelectorAll("[data-lang-btn]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      perfil = guardarPerfil({ ...perfil, idioma: btn.getAttribute("data-lang-btn") });
+      aplicarIdiomaUI(perfil.idioma);
+      if (panel && panel.innerHTML.trim()) {
+        renderizarPanel(panel, analizarPerfil(perfil, historial), historial);
+      }
+    });
+  });
+
   if (panel) {
-    panel.addEventListener("click", (event) => {
-      const btn = event.target.closest("[data-toggle-id]");
+    panel.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("[data-toggle-id]");
       if (!btn) return;
       const cuerpo = document.getElementById(btn.getAttribute("data-toggle-id"));
       if (!cuerpo) return;
       const abierto = !cuerpo.classList.contains("oculto");
       cuerpo.classList.toggle("oculto", abierto);
       btn.setAttribute("aria-expanded", String(!abierto));
-      btn.textContent = abierto ? "Leer artículo completo" : "Cerrar lectura";
+      const t = TEXTOS_UI[perfil.idioma === "en" ? "en" : "es"];
+      btn.textContent = abierto ? t.btnLeer : t.btnCerrar;
     });
   }
 
   if (form) {
-    if (perfilGuardado) rellenarFormulario(form, perfilGuardado);
-
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      perfilGuardado = guardarPerfil(leerFormulario(form));
-      historial = registrarEnHistorial(perfilGuardado);
+    form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const fd = new FormData(form);
+      const movilidad = fd.getAll("movilidad");
+      perfil = guardarPerfil({
+        ...perfil,
+        codigoLocal: (fd.get("codigoLocal") || "").toString().trim() || perfil.codigoLocal,
+        nombre: (fd.get("nombre") || "").toString().trim(),
+        correoOpcional: (fd.get("correoOpcional") || "").toString().trim(),
+        tipoEM: fd.get("tipoEM") || perfil.tipoEM,
+        nivelEtapa: fd.get("nivelEtapa") || perfil.nivelEtapa,
+        dolorZonas: fd.get("dolorZonas") || perfil.dolorZonas,
+        movilidad: movilidad.length ? movilidad : [...DEFAULT_PROFILE.movilidad],
+        esfuerzoHoy: fd.get("esfuerzoHoy") || perfil.esfuerzoHoy,
+        clima: fd.get("clima") || perfil.clima,
+        momentoCansancio: fd.get("momentoCansancio") || perfil.momentoCansancio,
+        horaCritica: fd.get("horaCritica") || perfil.horaCritica,
+        alimentacion: fd.get("alimentacion") || perfil.alimentacion,
+        vision: fd.get("vision") || perfil.vision,
+        habitos: fd.get("habitos") || perfil.habitos
+      });
+      historial = registrarEnHistorial(perfil);
       if (panel) {
-        renderizarPanel(panel, analizarPerfil(perfilGuardado, historial), perfilGuardado, historial);
+        renderizarPanel(panel, analizarPerfil(perfil, historial), historial);
         form.classList.add("oculto");
         panel.scrollIntoView({ behavior: "smooth" });
       }
@@ -373,149 +659,29 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  if (btnReset) {
-    btnReset.addEventListener("click", () => {
+  if (btnBorrar) {
+    btnBorrar.addEventListener("click", () => {
       borrarTodoLocal();
-      perfilGuardado = null;
+      perfil = { ...DEFAULT_PROFILE, codigoLocal: generarCodigoLocal() };
       historial = [];
+      aplicarIdiomaUI(perfil.idioma);
       if (panel) panel.innerHTML = "";
       if (form) {
         form.reset();
+        rellenarForm(form, perfil);
         form.classList.remove("oculto");
       }
     });
   }
 });
 
-function leerFormulario(form) {
-  const data = new FormData(form);
-  const movilidad = data.getAll("movilidad");
-  const actual = cargarPerfil();
-  return {
-    codigoLocal: (data.get("codigoLocal") || "").toString().trim() || actual?.codigoLocal || generarCodigoLocal(),
-    nombre: (data.get("nombre") || "").toString().trim(),
-    tipoEM: data.get("tipoEM") || DEFAULT_PROFILE.tipoEM,
-    nivelEtapa: data.get("nivelEtapa") || DEFAULT_PROFILE.nivelEtapa,
-    dolorZonas: data.get("dolorZonas") || DEFAULT_PROFILE.dolorZonas,
-    movilidad: movilidad.length ? movilidad : [...DEFAULT_PROFILE.movilidad],
-    vision: data.get("vision") || DEFAULT_PROFILE.vision,
-    clima: data.get("clima") || DEFAULT_PROFILE.clima,
-    esfuerzoHoy: data.get("esfuerzoHoy") || DEFAULT_PROFILE.esfuerzoHoy,
-    momentoCansancio: data.get("momentoCansancio") || DEFAULT_PROFILE.momentoCansancio,
-    horaCritica: data.get("horaCritica") || DEFAULT_PROFILE.horaCritica,
-    alimentacion: data.get("alimentacion") || DEFAULT_PROFILE.alimentacion,
-    habitos: data.get("habitos") || DEFAULT_PROFILE.habitos
-  };
-}
-
-function rellenarFormulario(form, perfil) {
-  const campos = [
-    "codigoLocal", "nombre", "tipoEM", "nivelEtapa", "dolorZonas",
-    "vision", "clima", "esfuerzoHoy", "momentoCansancio", "horaCritica",
-    "alimentacion", "habitos"
-  ];
-  campos.forEach((k) => {
-    if (form.elements[k] && perfil[k] !== undefined) form.elements[k].value = perfil[k];
+function rellenarForm(form, p) {
+  ["codigoLocal", "nombre", "correoOpcional", "tipoEM", "nivelEtapa", "dolorZonas",
+   "esfuerzoHoy", "clima", "momentoCansancio", "horaCritica", "alimentacion", "vision", "habitos"
+  ].forEach((k) => {
+    if (form.elements[k] && p[k] !== undefined) form.elements[k].value = p[k];
   });
-  form.querySelectorAll('input[name="movilidad"]').forEach((input) => {
-    input.checked = Array.isArray(perfil.movilidad) && perfil.movilidad.includes(input.value);
+  form.querySelectorAll('input[name="movilidad"]').forEach((cb) => {
+    cb.checked = Array.isArray(p.movilidad) && p.movilidad.includes(cb.value);
   });
-}
-
-function renderizarEjercicios(lista) {
-  return lista.map((item) => `
-    <article class="tarjeta-derivacion">
-      <h4>${item.titulo}</h4>
-      <p class="meta-item">${item.duracion}</p>
-      <p>${item.resumen}</p>
-      <ol class="lista-pasos">${item.pasos.map((p) => `<li>${p}</li>`).join("")}</ol>
-    </article>
-  `).join("");
-}
-
-function renderizarAlimentacion(lista) {
-  return lista.map((item) => `
-    <article class="tarjeta-derivacion">
-      <h4>${item.titulo}</h4>
-      <p>${item.resumen}</p>
-      <ul class="lista-pasos">${item.detalle.map((d) => `<li>${d}</li>`).join("")}</ul>
-    </article>
-  `).join("");
-}
-
-function renderizarArticulos(lista) {
-  return lista.map((item, idx) => {
-    const cuerpoId = `articulo-cuerpo-${item.id}-${idx}`;
-    return `
-      <article class="tarjeta-derivacion">
-        <h4>${item.titulo}</h4>
-        <p class="meta-item">${item.lectura} · Fuente: ${item.fuente}</p>
-        <p>${item.resumen}</p>
-        <button
-          type="button"
-          class="btn-lectura"
-          data-toggle-id="${cuerpoId}"
-          aria-expanded="false"
-          aria-controls="${cuerpoId}"
-        >Leer artículo completo</button>
-        <div id="${cuerpoId}" class="articulo-completo oculto">
-          ${item.parrafos.map((par) => `<p>${par}</p>`).join("")}
-        </div>
-      </article>
-    `;
-  }).join("");
-}
-
-function renderizarFuentes(fuentes) {
-  return `
-    <ul class="lista-pasos">
-      ${fuentes.map((f) => {
-        const ref = f.url
-          ? `<a href="${f.url}" target="_blank" rel="noopener noreferrer">${f.url}</a>`
-          : `<span>${f.referencia}</span>`;
-        return `<li><strong>${f.nombre}</strong> — ${ref} (${f.nota})</li>`;
-      }).join("")}
-    </ul>
-  `;
-}
-
-function renderizarPanel(container, analisis, perfil, historial) {
-  container.classList.toggle("lectura-amplia", analisis.formatoLecturaComoda);
-  const plan = analisis.planAnticipacion;
-
-  container.innerHTML = `
-    <section class="resumen-lectura">
-      <h3>${analisis.saludo}</h3>
-      <p class="meta-item">Código local de dispositivo: <strong>${analisis.codigoLocal}</strong> · Días registrados aquí: <strong>${historial.length}</strong></p>
-      <p class="aviso-aclaracion">${analisis.avisoLegal}</p>
-      <ul class="lista-lectura">${analisis.alertas.map((a) => `<li>${a}</li>`).join("")}</ul>
-    </section>
-
-    <section class="bloque-alerta">
-      <h3>Anticipación preventiva · Riesgo estimado: ${plan.riesgo}</h3>
-      <p class="meta-item">Franja crítica configurada: <strong>${plan.hora}</strong></p>
-      <ul class="lista-pasos">${plan.acciones.map((acc) => `<li>${acc}</li>`).join("")}</ul>
-      <p class="estado-guardado">${plan.notaPatron}</p>
-    </section>
-
-    <section id="seccion-ejercicios">
-      <h3>Ejercicios recomendados</h3>
-      ${renderizarEjercicios(analisis.ejerciciosDerivados)}
-    </section>
-
-    <section id="seccion-alimentacion">
-      <h3>Alimentación y hábitos cotidianos</h3>
-      ${renderizarAlimentacion(analisis.alimentacionDerivada)}
-    </section>
-
-    <section id="seccion-articulos">
-      <h3>Artículos (con lectura desplegable)</h3>
-      ${renderizarArticulos(analisis.articulosDerivados)}
-    </section>
-
-    <section id="seccion-bibliografia" class="bibliografia">
-      <h3>Bibliografía y base de consulta</h3>
-      ${renderizarFuentes(analisis.fuentes)}
-    </section>
-  `;
 }
