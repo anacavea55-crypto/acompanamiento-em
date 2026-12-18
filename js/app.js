@@ -167,34 +167,32 @@ function renderPanel(panel, p, hist) {
     l === "en" ? `Before ${p.horaCritica}: cool down, hydrate, and lower load.` : `Antes de las ${p.horaCritica}: refrescate, hidratate y bajá carga.`,
     p.alimentacion !== "ordenada" ? (l === "en" ? "Keep meals light ahead of your peak." : "Comida liviana antes del pico.") : (l === "en" ? "Keep scheduled breaks." : "Mantené pausas cortas.")
   ];
+  const safeArr = (arr) => (Array.isArray(arr) ? arr.filter(Boolean) : []);
+  const txt = (obj, key = "titulo") => obj?.[key]?.[l] ?? obj?.[key]?.es ?? obj?.[key]?.en ?? "";
+
   panel.classList.remove("oculto");
   panel.innerHTML = `
     <h3>${t.saludoPrefijo} ${p.nombre || (l === "en" ? "you" : "vos")}</h3>
     <p class="meta-item">${t.metaCodigo}: <strong>${p.codigoLocal}</strong> · ${t.metaDias}: <strong>${hist.length}</strong> · ${t.metaCorreo}: <strong>${p.correoOpcional || t.noRegistrado}</strong></p>
     <p class="aviso-aclaracion">${t.avisoLegal}</p>
-   const lang = (typeof l !== "undefined" && l === "en") ? "en" : "es";
-const safeArr = (arr) => (Array.isArray(arr) ? arr.filter(Boolean) : []);
-const txt = (obj, key = "titulo") => obj?.[key]?.[lang] ?? obj?.[key]?.es ?? obj?.[key]?.en ?? "";
+    <div class="bloque-alerta">
+      <h3>${t.tituloAnticipacion}: ${riesgo} (${t.horaCriticaTexto} ${p.horaCritica})</h3>
+      <ul>${safeArr(acciones).map((a) => `<li>${a}</li>`).join("")}</ul>
+    </div>
+    <h3>${t.secEjercicios}</h3>
+    ${safeArr(CONTENIDOS?.ejercicios).map((e) => `<article class="tarjeta-derivacion"><h4>${txt(e)}</h4></article>`).join("")}
+    <h3>${t.secAlimentacion}</h3>
+    ${safeArr(CONTENIDOS?.alimentacion).map((a) => `<article class="tarjeta-derivacion"><h4>${txt(a)}</h4></article>`).join("")}
+    <h3>${t.secArticulos}</h3>
+    ${safeArr(CONTENIDOS?.articulos).map((art) => `<article class="tarjeta-derivacion"><h4>${txt(art)}</h4></article>`).join("")}
+    <section class="bibliografia">
+      <h3>${t.secBiblio}</h3>
+      <ul>${safeArr(FUENTES_REFERENCIA).map((f) => `<li><strong>${txt(f, "nombre")}</strong> — ${f?.url ?? ""}</li>`).join("")}</ul>
+    </section>
+  `;
+}
 
-panel.innerHTML = `
-  <h3>${t.saludoPrefijo} ${p.nombre || (lang === "en" ? "you" : "vos")}</h3>
-  <p class="meta-item">${t.metaCodigo}: <strong>${p.codigoLocal}</strong> · ${t.metaDias}: <strong>${hist.length}</strong></p>
-  <p class="aviso-aclaracion">${t.avisoLegal}</p>
-  <div class="bloque-alerta">
-    <h3>${t.tituloAnticipacion}: ${riesgo} (${t.horaCriticaTexto} ${p.horaCritica})</h3>
-    <ul>${safeArr(acciones).map((a) => `<li>${a}</li>`).join("")}</ul>
-  </div>
-  <h3>${t.secEjercicios}</h3>
-  ${safeArr(CONTENIDOS?.ejercicios).map((e) => `<article class="tarjeta-derivacion"><h4>${txt(e)}</h4></article>`).join("")}
-  <h3>${t.secAlimentacion}</h3>
-  ${safeArr(CONTENIDOS?.alimentacion).map((a) => `<article class="tarjeta-derivacion"><h4>${txt(a)}</h4></article>`).join("")}
-  <h3>${t.secArticulos}</h3>
-  ${safeArr(CONTENIDOS?.articulos).map((art) => `<article class="tarjeta-derivacion"><h4>${txt(art)}</h4></article>`).join("")}
-  <section class="bibliografia">
-    <h3>${t.secBiblio}</h3>
-    <ul>${safeArr(FUENTES_REFERENCIA).map((f) => `<li><strong>${txt(f, "nombre")}</strong> — ${f?.url ?? ""}</li>`).join("")}</ul>
-  </section>
-`;
+document.addEventListener("DOMContentLoaded", () => {
 
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("form-presentacion"), panel = document.getElementById("panel-derivacion");
