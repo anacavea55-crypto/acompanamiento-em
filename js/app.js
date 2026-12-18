@@ -1,4 +1,4 @@
-// check deploy// js/app.js - Acompañamiento EM bilingüe (ES/EN), 100 % local en el navegador.
+// js/app.js - Acompañamiento EM bilingüe (ES/EN), 100 % local en el navegador.
 const STORAGE_KEY = "em_acompanamiento_perfil_v4";
 const HISTORIAL_KEY = "em_acompanamiento_historial_v2";
 
@@ -193,8 +193,6 @@ function renderPanel(panel, p, hist) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-
-document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("form-presentacion"), panel = document.getElementById("panel-derivacion");
   let perfil = { ...DEFAULT_PROFILE, ...loadJson(STORAGE_KEY, {}), codigoLocal: loadJson(STORAGE_KEY, {})?.codigoLocal || codeGen() };
   let hist = loadJson(HISTORIAL_KEY, []);
@@ -216,7 +214,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const open = !box.classList.contains("oculto"); box.classList.toggle("oculto", open);
     const t = TEXTOS_UI[perfil.idioma === "en" ? "en" : "es"]; btn.textContent = open ? t.btnLeer : t.btnCerrar;
   });
-form?.addEventListener("submit", (e) => {
+  form?.addEventListener("submit", (e) => {
     e.preventDefault();
     try {
       const fd = new FormData(form);
