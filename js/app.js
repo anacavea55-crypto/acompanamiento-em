@@ -1,5 +1,5 @@
 // js/app.js - Acompañamiento EM bilingüe (ES/EN), anticipación de fatiga,
-// artículos extensos desplegables y bibliografía ampliable.
+// artículos extensos desplegables, traducción limpia de opciones y bibliografía.
 // 100 % local en el navegador: sin correos obligatorios ni servidores externos.
 
 const STORAGE_KEY = "em_acompanamiento_perfil_v4";
@@ -139,6 +139,134 @@ const TEXTOS_UI = {
     secAlimentacion: "Nutrition & daily habits",
     secArticulos: "Long-form articles (expandable)",
     secBiblio: "Bibliography & reference base"
+  }
+};
+
+const OPCIONES_SELECT = {
+  tipoEM: {
+    es: {
+      rr: "Recurrente-remitente (RR)",
+      sp: "Secundaria progresiva (SP)",
+      pp: "Primaria progresiva (PP)",
+      no_definido: "Prefiero no especificar"
+    },
+    en: {
+      rr: "Relapsing-remitting (RR)",
+      sp: "Secondary progressive (SP)",
+      pp: "Primary progressive (PP)",
+      no_definido: "Prefer not to specify"
+    }
+  },
+  nivelEtapa: {
+    es: {
+      leve: "Leve · funcional con ajustes",
+      moderado: "Moderado · fluctuante",
+      alto_apoyo: "Mayor apoyo o desgaste acumulado"
+    },
+    en: {
+      leve: "Mild · functional with adjustments",
+      moderado: "Moderate · fluctuating",
+      alto_apoyo: "Higher support or cumulative load"
+    }
+  },
+  dolorZonas: {
+    es: {
+      piernas_espalda: "Piernas o zona lumbar",
+      articulaciones_rigidez: "Articulaciones o rigidez general",
+      cabeza_ocular: "Cabeza o fatiga ocular",
+      sin_dolor: "Sin dolor relevante hoy"
+    },
+    en: {
+      piernas_espalda: "Legs or lower back",
+      articulaciones_rigidez: "Joints or general stiffness",
+      cabeza_ocular: "Head or eye strain",
+      sin_dolor: "No notable pain today"
+    }
+  },
+  esfuerzoHoy: {
+    es: {
+      bajo: "Suave o reposo",
+      moderado: "Moderado",
+      alto: "Intenso (ej. entrenamiento fuerte)"
+    },
+    en: {
+      bajo: "Light or rest",
+      moderado: "Moderate",
+      alto: "High (e.g., intense workout)"
+    }
+  },
+  clima: {
+    es: {
+      calor: "Calor intenso",
+      templado: "Templado",
+      frio: "Frío"
+    },
+    en: {
+      calor: "Intense heat",
+      templado: "Mild",
+      frio: "Cold"
+    }
+  },
+  momentoCansancio: {
+    es: {
+      manana: "Por la mañana",
+      tarde: "Por la tarde",
+      noche: "Por la noche",
+      todo_el_dia: "Gran parte del día"
+    },
+    en: {
+      manana: "Morning",
+      tarde: "Afternoon",
+      noche: "Evening",
+      todo_el_dia: "Most of the day"
+    }
+  },
+  alimentacion: {
+    es: {
+      ordenada: "Liviana y ordenada",
+      irregular: "Irregular o salteada",
+      pesada_tarde: "Pesada o tarde"
+    },
+    en: {
+      ordenada: "Light and structured",
+      irregular: "Irregular or skipped",
+      pesada_tarde: "Heavy or late"
+    }
+  },
+  vision: {
+    es: {
+      sin_dificultad: "Sin dificultad visual hoy",
+      fatiga_borrosa: "Visión borrosa o cansancio visual (letra amplia)"
+    },
+    en: {
+      sin_dificultad: "No visual strain today",
+      fatiga_borrosa: "Blurry vision or eye fatigue (large print)"
+    }
+  },
+  habitos: {
+    es: {
+      pantallas_poco_descanso: "Muchas pantallas o poco descanso",
+      pausas_activas: "Pausas programadas"
+    },
+    en: {
+      pantallas_poco_descanso: "Heavy screens / low rest",
+      pausas_activas: "Scheduled breaks"
+    }
+  }
+};
+
+const OPCIONES_MOVILIDAD = {
+  es: {
+    pie_pesado: "Pie pesado o arrastre al caminar",
+    lado_izquierdo: "Menor movilidad en el lado izquierdo",
+    lado_derecho: "Menor movilidad en el lado derecho",
+    sin_caminar: "No camino / silla o apoyo constante"
+  },
+  en: {
+    pie_pesado: "Heavy foot or dragging while walking",
+    lado_izquierdo: "Reduced mobility on the left side",
+    lado_derecho: "Reduced mobility on the right side",
+    sin_caminar: "Non-ambulatory / wheelchair or constant support"
   }
 };
 
@@ -365,6 +493,36 @@ function borrarTodoLocal() {
   }
 }
 
+function aplicarIdiomaOpciones(idioma) {
+  const lang = idioma === "en" ? "en" : "es";
+  const form = document.getElementById("form-presentacion");
+  if (!form) return;
+
+  Object.entries(OPCIONES_SELECT).forEach(([campo, mapa]) => {
+    const select = form.elements[campo];
+    if (!select || !mapa[lang]) return;
+    Array.from(select.options).forEach((opt) => {
+      if (mapa[lang][opt.value]) {
+        opt.textContent = mapa[lang][opt.value];
+      }
+    });
+  });
+
+  const labelsMov = OPCIONES_MOVILIDAD[lang] || OPCIONES_MOVILIDAD.es;
+  form.querySelectorAll('input[name="movilidad"]').forEach((cb) => {
+    const texto = labelsMov[cb.value];
+    if (!texto) return;
+    const labelPadre = cb.closest("label");
+    if (!labelPadre) return;
+    const nodosTexto = Array.from(labelPadre.childNodes).filter((n) => n.nodeType === Node.TEXT_NODE);
+    if (nodosTexto.length) {
+      nodosTexto[nodosTexto.length - 1].textContent = ` ${texto}`;
+    } else {
+      labelPadre.appendChild(document.createTextNode(` ${texto}`));
+    }
+  });
+}
+
 function aplicarIdiomaUI(idioma) {
   const lang = idioma === "en" ? "en" : "es";
   const t = TEXTOS_UI[lang];
@@ -405,6 +563,8 @@ function aplicarIdiomaUI(idioma) {
   document.querySelectorAll("[data-lang-btn]").forEach((btn) => {
     btn.classList.toggle("activo", btn.getAttribute("data-lang-btn") === lang);
   });
+
+  aplicarIdiomaOpciones(lang);
 }
 
 function construirPlanAnticipacion(p, historial) {
@@ -676,8 +836,9 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function rellenarForm(form, p) {
-  ["codigoLocal", "nombre", "correoOpcional", "tipoEM", "nivelEtapa", "dolorZonas",
-   "esfuerzoHoy", "clima", "momentoCansancio", "horaCritica", "alimentacion", "vision", "habitos"
+  [
+    "codigoLocal", "nombre", "correoOpcional", "tipoEM", "nivelEtapa", "dolorZonas",
+    "esfuerzoHoy", "clima", "momentoCansancio", "horaCritica", "alimentacion", "vision", "habitos"
   ].forEach((k) => {
     if (form.elements[k] && p[k] !== undefined) form.elements[k].value = p[k];
   });
