@@ -1,4 +1,4 @@
-// js/app.js - Acompañamiento EM bilingüe (ES/EN), 100 % local en el navegador.
+// check deploy// js/app.js - Acompañamiento EM bilingüe (ES/EN), 100 % local en el navegador.
 const STORAGE_KEY = "em_acompanamiento_perfil_v4";
 const HISTORIAL_KEY = "em_acompanamiento_historial_v2";
 
