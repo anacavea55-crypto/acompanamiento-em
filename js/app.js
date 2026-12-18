@@ -201,13 +201,34 @@ document.addEventListener("DOMContentLoaded", () => {
     const open = !box.classList.contains("oculto"); box.classList.toggle("oculto", open);
     const t = TEXTOS_UI[perfil.idioma === "en" ? "en" : "es"]; btn.textContent = open ? t.btnLeer : t.btnCerrar;
   });
-  form?.addEventListener("submit", (e) => {
-    e.preventDefault(); const fd = new FormData(form);
-    perfil = { ...perfil, codigoLocal: (fd.get("codigoLocal") || "").trim() || perfil.codigoLocal, nombre: (fd.get("nombre") || "").trim(), correoOpcional: (fd.get("correoOpcional") || "").trim(), movilidad: fd.getAll("movilidad").length ? fd.getAll("movilidad") : perfil.movilidad };
-    ["tipoEM","nivelEtapa","dolorZonas","esfuerzoHoy","clima","momentoCansancio","horaCritica","alimentacion","vision","habitos"].forEach((k) => { perfil[k] = fd.get(k) || perfil[k]; });
-    hist = [{ fecha: new Date().toISOString().slice(0, 16).replace("T", " "), clima: perfil.clima }, ...hist].slice(0, 14);
-    saveJson(STORAGE_KEY, perfil); saveJson(HISTORIAL_KEY, hist);
-    if (panel) { renderPanel(panel, perfil, hist); form.classList.add("oculto"); panel.scrollIntoView({ behavior: "smooth" }); }
+form?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    try {
+      const fd = new FormData(form);
+      const mov = fd.getAll("movilidad");
+      perfil = {
+        ...perfil,
+        codigoLocal: String(fd.get("codigoLocal") || "").trim() || perfil.codigoLocal,
+        nombre: String(fd.get("nombre") || "").trim(),
+        correoOpcional: String(fd.get("correoOpcional") || "").trim(),
+        movilidad: mov.length ? mov : perfil.movilidad
+      };
+      ["tipoEM","nivelEtapa","dolorZonas","esfuerzoHoy","clima","momentoCansancio","horaCritica","alimentacion","vision","habitos"].forEach((k) => {
+        const v = fd.get(k);
+        if (v) perfil[k] = String(v);
+      });
+      hist = [{ fecha: new Date().toISOString().slice(0, 16).replace("T", " "), clima: perfil.clima }, ...hist].slice(0, 14);
+      saveJson(STORAGE_KEY, perfil);
+      saveJson(HISTORIAL_KEY, hist);
+      if (panel) {
+        renderPanel(panel, perfil, hist);
+        panel.classList.remove("oculto");
+        form.classList.add("oculto");
+        panel.scrollIntoView({ behavior: "smooth" });
+      }
+    } catch (err) {
+      alert("Error al guardar: " + err.message);
+    }
   });
   document.getElementById("btn-editar-perfil")?.addEventListener("click", () => { form?.classList.remove("oculto"); form?.scrollIntoView({ behavior: "smooth" }); });
   document.getElementById("btn-borrar-perfil")?.addEventListener("click", () => {
