@@ -172,12 +172,29 @@ function renderPanel(panel, p, hist) {
     <h3>${t.saludoPrefijo} ${p.nombre || (l === "en" ? "you" : "vos")}</h3>
     <p class="meta-item">${t.metaCodigo}: <strong>${p.codigoLocal}</strong> · ${t.metaDias}: <strong>${hist.length}</strong> · ${t.metaCorreo}: <strong>${p.correoOpcional || t.noRegistrado}</strong></p>
     <p class="aviso-aclaracion">${t.avisoLegal}</p>
-    <div class="bloque-alerta"><h3>${t.tituloAnticipacion}: ${riesgo} (${t.horaCriticaTexto} ${p.horaCritica})</h3><ul>${acciones.map((a) => `<li>${a}</li>`).join("")}</ul></div>
-    <h3>${t.secEjercicios}</h3>${CONTENIDOS.ejercicios.map((e) => `<article class="tarjeta-derivacion"><h4>${e.titulo[l]}</h4><p class="meta-item">${e.duracion[l]}</p><p>${e.resumen[l]}</p></article>`).join("")}
-    <h3>${t.secAlimentacion}</h3>${CONTENIDOS.alimentacion.map((a) => `<article class="tarjeta-derivacion"><h4>${a.titulo[l]}</h4><p>${a.resumen[l]}</p></article>`).join("")}
-    <h3>${t.secArticulos}</h3>${CONTENIDOS.articulos.map((art, i) => `<article class="tarjeta-derivacion"><h4>${art.titulo[l]}</h4><p class="meta-item">${art.lectura[l]} · ${art.fuente[l]}</p><p>${art.resumen[l]}</p><button type="button" class="btn-lectura" data-toggle="art-${i}" aria-expanded="false">${t.btnLeer}</button><div id="art-${i}" class="articulo-completo oculto">${art.parrafos[l].map((x) => `<p>${x}</p>`).join("")}</div></article>`).join("")}
-    <section class="bibliografia"><h3>${t.secBiblio}</h3><ul>${FUENTES_REFERENCIA.map((f) => `<li><strong>${f.nombre[l]}</strong> — ${f.url ? `<a href="${f.url}" target="_blank" rel="noopener">${f.url}</a>` : f.referencia} (${f.nota[l]})</li>`).join("")}</ul></section>`;
-}
+   const lang = (typeof l !== "undefined" && l === "en") ? "en" : "es";
+const safeArr = (arr) => (Array.isArray(arr) ? arr.filter(Boolean) : []);
+const txt = (obj, key = "titulo") => obj?.[key]?.[lang] ?? obj?.[key]?.es ?? obj?.[key]?.en ?? "";
+
+panel.innerHTML = `
+  <h3>${t.saludoPrefijo} ${p.nombre || (lang === "en" ? "you" : "vos")}</h3>
+  <p class="meta-item">${t.metaCodigo}: <strong>${p.codigoLocal}</strong> · ${t.metaDias}: <strong>${hist.length}</strong></p>
+  <p class="aviso-aclaracion">${t.avisoLegal}</p>
+  <div class="bloque-alerta">
+    <h3>${t.tituloAnticipacion}: ${riesgo} (${t.horaCriticaTexto} ${p.horaCritica})</h3>
+    <ul>${safeArr(acciones).map((a) => `<li>${a}</li>`).join("")}</ul>
+  </div>
+  <h3>${t.secEjercicios}</h3>
+  ${safeArr(CONTENIDOS?.ejercicios).map((e) => `<article class="tarjeta-derivacion"><h4>${txt(e)}</h4></article>`).join("")}
+  <h3>${t.secAlimentacion}</h3>
+  ${safeArr(CONTENIDOS?.alimentacion).map((a) => `<article class="tarjeta-derivacion"><h4>${txt(a)}</h4></article>`).join("")}
+  <h3>${t.secArticulos}</h3>
+  ${safeArr(CONTENIDOS?.articulos).map((art) => `<article class="tarjeta-derivacion"><h4>${txt(art)}</h4></article>`).join("")}
+  <section class="bibliografia">
+    <h3>${t.secBiblio}</h3>
+    <ul>${safeArr(FUENTES_REFERENCIA).map((f) => `<li><strong>${txt(f, "nombre")}</strong> — ${f?.url ?? ""}</li>`).join("")}</ul>
+  </section>
+`;
 
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("form-presentacion"), panel = document.getElementById("panel-derivacion");
